@@ -1,0 +1,54 @@
+# Gradle, Kotlin and Windows packaging outputs
+/.gradle/
+/.kotlin/
+/build/
+/dist/
+/target/
+/out/
+*.class
+*.hprof
+*.jfr
+hs_err_pid*
+replay_pid*
+*.log
+
+# Local tooling. Keep the shared Gradle run configuration and wrapper.
+/.idea/
+/.vscode/
+/.run/*
+!/.run/Macchiatto.run.xml
+*.iml
+/gradle.properties
+/local.properties
+.DS_Store
+Thumbs.db
+Desktop.ini
+__pycache__/
+*.py[cod]
+
+# Local broker credentials, profiles, message history and exports
+.env
+.env.*
+!.env.example
+emqx.env
+.macchiatto/
+/brokers.json
+/templates.json
+messages.sqlite*
+/*.jsonl
+*.pfx
+*.p12
+*.jks
+*.key
+
+# Historical 0.2 experiments. Published screenshots live in docs/screenshots/.
+/docs/ui-0.2.*/
+/docs/latency-029/
+/docs/mqttx-benchmark/
+/docs/probe-*.txt
+/docs/compose.md
+/docs/compose-*.png
+/docs/composer-*.png
+/docs/connection-*.png
+/docs/subscription-menu.png
+/docs/telemetry-*.png

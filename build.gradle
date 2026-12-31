@@ -1,0 +1,44 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm' version '2.3.20'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.3.20'
+    id 'application'
+}
+
+version = '1.0.0'
+repositories {
+    mavenCentral()
+    google()
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+def jewel = '0.37.0-261.27258.209'
+def platform = System.getProperty('os.name').toLowerCase().contains('windows') ? 'windows' :
+    (System.getProperty('os.name').contains('Mac') ? 'macos' : 'linux')
+def arch = System.getProperty('os.arch') == 'aarch64' ? 'arm64' : 'x64'
+dependencies {
+    implementation "org.jetbrains.jewel:jewel-int-ui-standalone:$jewel"
+    implementation "org.jetbrains.jewel:jewel-decorated-window:$jewel"
+    implementation "org.jetbrains.compose.desktop:desktop-jvm-${platform}-${arch}:1.10.0"
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2'
+    implementation 'io.github.rururunu:MQTT-Macchiatto:1.0.0'
+    implementation 'com.google.code.gson:gson:2.13.2'
+    implementation 'org.xerial:sqlite-jdbc:3.54.1.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+}
+application { mainClass = 'app.macchiatto.MainKt' }
+test {
+    useJUnitPlatform()
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+    if (System.getProperty("mqtt.port")) systemProperty 'mqtt.port',System.getProperty('mqtt.port')
+}
+tasks.named('run', JavaExec) {
+    def jbr = providers.environmentVariable('JBR_HOME').orElse(providers.gradleProperty('macchiatto.jbrHome'))
+    if (jbr.isPresent()) executable = new File(jbr.get(),
+        platform == 'windows' ? 'bin/java.exe' : 'bin/java').absolutePath
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+}
+tasks.register('resolveDesktop', Sync) {
+    from configurations.runtimeClasspath
+    eachFile { if (it.file.absolutePath.contains("org.jetbrains.compose.runtime")) it.name = "jb-" + it.name }
+    into layout.buildDirectory.dir('runtime')
+}
